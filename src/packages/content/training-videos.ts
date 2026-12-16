@@ -20,7 +20,7 @@ import hc1115g5 from '~content/images/training/hongcheon-1115-5.jpg';
 import hc1115g6 from '~content/images/training/hongcheon-1115-6.jpg';
 import teamFitness from '~content/images/training/team-fitness.jpg';
 import teamFitness2 from '~content/images/training/team-fitness-2.jpg';
-import { PLAYERS } from '~content/players';
+import { PLAYERS, ROSTER_2026 } from '~content/players';
 
 // 선수 훈련 영상. 보호자가 영상 공개에 동의한 선수만 넣는다.
 // 화면에는 최신 영상부터, 같은 날이면 높은 학년부터, 그다음 이 배열 순서대로 나온다.
@@ -48,9 +48,15 @@ export type TrainingVideo = {
 const BASE = process.env.PAGES_BASE_PATH ?? '';
 const file = (name: string) => ({ src: `${BASE}/videos/training/${name}` });
 
+// 지난 시즌 영상에는 당시 선수와 학년을 표시한다.
+export const videoPlayer = (video: TrainingVideo) =>
+  (video.date.startsWith('2026-') ? ROSTER_2026 : PLAYERS).find(
+    player => player.number === video.player
+  );
+
 // 시트 제목과 목록 글자. 예: "5학년 김현승 #18 포수 훈련", "5학년 이한이 #10 (2)"
 export const videoLabel = (video: TrainingVideo) => {
-  const player = PLAYERS.find(p => p.number === video.player);
+  const player = videoPlayer(video);
   return [
     player ? `${player.grade}학년 ${player.name} #${player.number}` : '',
     video.title,
@@ -62,9 +68,7 @@ export const videoLabel = (video: TrainingVideo) => {
 
 // 같은 날 올린 영상끼리는 단체 영상이 먼저, 그다음 높은 학년부터.
 const gradeOf = (video: TrainingVideo) =>
-  video.player === undefined
-    ? 7
-    : (PLAYERS.find(p => p.number === video.player)?.grade ?? 0);
+  video.player === undefined ? 7 : (videoPlayer(video)?.grade ?? 0);
 
 const VIDEOS: TrainingVideo[] = [
   {

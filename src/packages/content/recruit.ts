@@ -41,6 +41,15 @@ export const HERO_PHOTO: { src: StaticImageData; alt: string } | null = {
   alt: '2025 서울특별시 교육감배 U12 야구대회 준우승 현수막과 트로피를 들고 운동장에 모인 인헌초 야구부',
 };
 
+export const NAVER_BLOG = {
+  name: '인헌초 야구부 블로그',
+  url: 'https://m.blog.naver.com/inhunbaseball',
+  featured: {
+    title: '인헌초 야구부의 ‘틈만나면,’ 방송 출연 이야기',
+    url: 'https://m.blog.naver.com/inhunbaseball/224165794923',
+  },
+};
+
 // 인스타그램. reels 의 code 는 릴스 주소(instagram.com/reel/여기/)의 코드,
 // thumb 는 표지 이미지(instagram.com/p/코드/media/?size=l 에서 받아 content/images/reels 에 둔다).
 // 비어 있으면 짧은 영상 자리 표시가 보인다.
@@ -49,7 +58,7 @@ export const INSTAGRAM: {
   reels: { code: string; thumb: StaticImageData }[];
 } = {
   url: 'https://www.instagram.com/inhunyagu',
-  // 최근 릴스 3개(고정 게시물 제외). 최신이 앞.
+  // 최근 릴스 6개(고정 게시물 제외). 최신이 앞.
   reels: [
     { code: 'De6_1cNODaz', thumb: reelDe6 },
     { code: 'DdTtGQmuaFb', thumb: reelDdTt },

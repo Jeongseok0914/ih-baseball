@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { News } from '~content/news';
-import { isUpcoming, latestNews, newsDate, pickSpotlight } from './live.ts';
+import {
+  isRecent,
+  isUpcoming,
+  latestNews,
+  newsDate,
+  pickSpotlight,
+} from './live.ts';
 
 const NEWS: News[] = [
   {
@@ -95,4 +101,16 @@ test('대회는 마지막 날까지, 날짜 미정 대회는 그 달 끝까지 �
   assert.equal(isUpcoming(tbd, '2026-11-20'), true);
   assert.equal(isUpcoming(tbd, '2026-12-01'), false);
   assert.equal(isUpcoming(NEWS[0], '2026-01-01'), false);
+});
+
+test('끝난 지 14일이 지난 대회는 최근 소식이 아니다', () => {
+  const event: News = {
+    kind: 'event',
+    date: '2026-11-12',
+    end: '2026-11-15',
+    title: '지난 대회',
+  };
+  assert.equal(isRecent(event, '2026-11-29'), true);
+  assert.equal(isRecent(event, '2026-11-30'), false);
+  assert.equal(isRecent(event, '2026-11-10'), false);
 });

@@ -90,7 +90,7 @@ function DotEyes({ r, wink = false }: { r: number; wink?: boolean }) {
 }
 
 const EYES = [
-  (_r: number) => <SmileEyes key="smile" y={89} />,
+  (_r: number) => <SmileEyes key="smile-eyes" y={89} />,
   (r: number) => <DotEyes key="dot" r={r} />,
   (r: number) => <DotEyes key="wink" r={r} wink />,
   // 반짝이는 큰 눈

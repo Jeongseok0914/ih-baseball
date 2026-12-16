@@ -12,12 +12,11 @@ export type Player = {
   photo?: StaticImageData;
 };
 
-// 현역(재학생) 라인업 기준 시즌. 졸업생은 추후 별도로 분류한다.
-export const ROSTER_SEASON = 2026;
+export const ROSTER_SEASON = 2027;
 
 // 보호자 동의를 받은 선수만 넣는다. 동의가 철회되면 바로 지운다.
 // 학년 안에서는 이 배열 순서(입단 순서)대로 화면에 나온다.
-export const PLAYERS: Player[] = [
+export const ROSTER_2026: Player[] = [
   {
     number: 33,
     name: '이승하',
@@ -112,13 +111,6 @@ export const PLAYERS: Player[] = [
     hand: '우투우타',
   },
   {
-    number: 8,
-    name: '안드레스',
-    grade: 4,
-    positions: ['외야수'],
-    hand: '우투우타',
-  },
-  {
     number: 9,
     name: '연지성',
     grade: 4,
@@ -152,5 +144,49 @@ export const PLAYERS: Player[] = [
     grade: 2,
     positions: ['외야수'],
     hand: '좌투좌타',
+  },
+];
+
+const NEXT_GRADE = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 6 } as const;
+const LEADERS: Partial<Record<number, Player['role']>> = {
+  10: '주장',
+  18: '부주장',
+};
+
+export const PLAYERS: Player[] = ROSTER_2026.flatMap(player => {
+  if (player.grade === 6) return [];
+  return [
+    {
+      ...player,
+      grade: NEXT_GRADE[player.grade],
+      role: LEADERS[player.number],
+    },
+  ];
+});
+
+// 2026 졸업생 진학 중학교. 등번호: 학교 이름(예: 33: '이수중'). 비어 있으면 "진학 학교 준비 중".
+const SCHOOLS_2026: Partial<Record<number, string>> = {
+  33: '영남중',
+  22: '동도중',
+  31: '영동중',
+  21: '영동중',
+  6: '영동중',
+  17: '영동중',
+};
+
+// 졸업생. 해마다 그해 6학년을 한 줄 더한다(최근 졸업이 먼저).
+// 주장·부주장은 현역 때 역할이라 졸업생에는 싣지 않는다.
+export const GRADUATES: {
+  year: number;
+  players: (Omit<Player, 'role'> & { school?: string })[];
+}[] = [
+  {
+    year: 2026,
+    players: ROSTER_2026.filter(player => player.grade === 6).map(
+      ({ role: _role, ...player }) => ({
+        ...player,
+        school: SCHOOLS_2026[player.number],
+      })
+    ),
   },
 ];

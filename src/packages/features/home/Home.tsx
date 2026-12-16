@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { AwardList } from '~components/award-list';
 import { HeroVideo } from '~components/hero-video';
 import { JsonLd } from '~components/json-ld';
 import { CharacterFace } from '~components/team-character';
@@ -11,6 +12,7 @@ import {
   HERO_PHOTO,
   HERO_VIDEO,
   INSTAGRAM,
+  NAVER_BLOG,
   TESTIMONIALS,
 } from '~content/recruit';
 import { PLACES } from '~content/schedule';
@@ -173,17 +175,7 @@ export function Home() {
         </div>
       </section>
 
-      {NEWS.length > 0 ? (
-        <section
-          aria-labelledby="week-title"
-          className="mx-auto max-w-5xl px-4 pt-10"
-        >
-          <h2 id="week-title" className="font-display text-3xl">
-            인헌초 일정
-          </h2>
-          <WeekRail news={NEWS} />
-        </section>
-      ) : null}
+      <WeekRail news={NEWS} />
 
       <section aria-label="둘러보기" className="mx-auto max-w-5xl px-4 pt-16">
         <ul className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
@@ -227,7 +219,32 @@ export function Home() {
         </ul>
       </section>
 
-      {/* 입상 기록은 홈에도 짧게 남긴다. 팀 역사 전체는 선수단 맨 아래에 있다. */}
+      <section
+        aria-labelledby="blog-title"
+        className="mx-auto max-w-5xl px-4 pt-10"
+      >
+        <div className="chunky flex flex-wrap items-center justify-between gap-4 bg-white p-5 sm:p-6">
+          <div>
+            <h2 id="blog-title" className="font-display text-2xl text-grass">
+              {NAVER_BLOG.name}
+            </h2>
+            <a
+              href={NAVER_BLOG.featured.url}
+              className="mt-1 inline-flex min-h-11 items-center font-display text-xl text-ink underline decoration-grass/40 underline-offset-4 hover:decoration-grass"
+            >
+              {NAVER_BLOG.featured.title}
+            </a>
+          </div>
+          <a
+            href={NAVER_BLOG.url}
+            className="inline-flex min-h-11 items-center rounded-xl bg-grass px-4 font-display text-white"
+          >
+            네이버 블로그 둘러보기
+          </a>
+        </div>
+      </section>
+
+      {/* 입상 기록은 홈에도 짧게 남긴다. 대회 기록은 훈련·경기 > 경기 탭, 팀 계보는 선수단 > 졸업생 탭에 있다. */}
       <section
         aria-labelledby="awards-title"
         className="mx-auto max-w-5xl px-4 pt-14"
@@ -245,21 +262,7 @@ export function Home() {
               className="chunky reveal aspect-[16/9] w-full object-cover"
             />
           ) : null}
-          <ul className="flex flex-col gap-2 sm:gap-3">
-            {ACHIEVEMENTS.map(item => (
-              <li
-                key={item.year}
-                className="chunky reveal flex items-center gap-3 bg-sun px-4 py-2.5 shadow-none"
-              >
-                <span className="font-display text-2xl text-dirt tabular-nums">
-                  {item.year}
-                </span>
-                <span className="font-display text-lg leading-snug">
-                  {item.title}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <AwardList />
         </div>
       </section>
 

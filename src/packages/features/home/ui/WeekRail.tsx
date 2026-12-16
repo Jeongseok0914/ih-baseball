@@ -3,7 +3,12 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { News } from '~content/news';
-import { isUpcoming, latestNews, newsDate } from '~features/home/live';
+import {
+  isRecent,
+  isUpcoming,
+  latestNews,
+  newsDate,
+} from '~features/home/live';
 import { outcome } from '~lib/outcome';
 import { seoulToday } from '~lib/today';
 
@@ -23,7 +28,8 @@ const CARD =
   'chunky flex h-full flex-col bg-white p-4 shadow-none transition-transform hover:-translate-y-0.5';
 
 // "인헌초 일정": 다가오는 대회(D-day)와 지난 경기 결과를 가로로 넘겨 본다.
-// 다가오는 대회가 가까운 순으로 먼저 나오고, 지난 대회·결과는 최신순으로 이어진다(모두 4개까지).
+// 다가오는 대회가 가까운 순으로 먼저 나오고, 끝난 지 14일 안의 지난 대회·결과가 최신순으로 이어진다(모두 4개까지).
+// 보여 줄 것이 없으면 제목까지 통째로 숨긴다.
 export function WeekRail({ news }: { news: News[] }) {
   const [today, setToday] = useState<string>();
   useEffect(() => setToday(seoulToday().date), []);
@@ -38,62 +44,77 @@ export function WeekRail({ news }: { news: News[] }) {
             a.date.localeCompare(b.date)
         )
     : [];
-  const items = [
-    ...upcoming,
-    ...latestNews(
-      news.filter(n => !upcoming.includes(n)),
-      news.length
-    ),
-  ].slice(0, 4);
+  // 오늘 날짜를 알기 전(정적 HTML)에는 아무것도 띄우지 않는다.
+  const items = today
+    ? [
+        ...upcoming,
+        ...latestNews(
+          news.filter(n => !upcoming.includes(n) && isRecent(n, today)),
+          news.length
+        ),
+      ].slice(0, 4)
+    : [];
+
+  if (items.length === 0) return null;
 
   return (
-    <ul className="-mx-4 mt-4 flex snap-x scroll-px-4 gap-3 sm:scroll-px-0 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
-      {items.map(item => {
-        // 경기 결과는 승·패 띠, 다가오는 대회는 D-day, 지난 대회는 "지난 대회".
-        const badge =
-          item.kind === 'result'
-            ? outcome(item.us, item.them)
-            : upcoming.includes(item) && today
-              ? {
-                  label: item.tentative ? '예정' : dDayLabel(today, item.date),
-                  style: UPCOMING_STYLE,
-                }
-              : NEWS_KIND.event;
-        const body = (
-          <>
-            <span className="flex items-center justify-between gap-2">
-              <span
-                className={`rounded-lg px-2 py-0.5 font-display text-sm ${badge.style}`}
-              >
-                {badge.label}
+    <section
+      aria-labelledby="week-title"
+      className="mx-auto max-w-5xl px-4 pt-10"
+    >
+      <h2 id="week-title" className="font-display text-3xl">
+        인헌초 일정
+      </h2>
+      <ul className="-mx-4 mt-4 flex snap-x scroll-px-4 gap-3 sm:scroll-px-0 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+        {items.map(item => {
+          // 경기 결과는 승·패 띠, 다가오는 대회는 D-day, 지난 대회는 "지난 대회".
+          const badge =
+            item.kind === 'result'
+              ? outcome(item.us, item.them)
+              : upcoming.includes(item) && today
+                ? {
+                    label: item.tentative
+                      ? '예정'
+                      : dDayLabel(today, item.date),
+                    style: UPCOMING_STYLE,
+                  }
+                : NEWS_KIND.event;
+          const body = (
+            <>
+              <span className="flex items-center justify-between gap-2">
+                <span
+                  className={`rounded-lg px-2 py-0.5 font-display text-sm ${badge.style}`}
+                >
+                  {badge.label}
+                </span>
+                <span className="text-ink/60 text-sm">{newsDate(item)}</span>
               </span>
-              <span className="text-ink/60 text-sm">{newsDate(item)}</span>
-            </span>
-            <span className="mt-2 font-display text-lg leading-snug">
-              {item.title}
-            </span>
-            {item.kind === 'result' ? (
-              <span className="mt-1 font-display text-ink/70 tabular-nums">
-                {item.opponent}전 · 인헌 {item.us} : {item.them}
+              <span className="mt-2 font-display text-lg leading-snug">
+                {item.title}
               </span>
-            ) : null}
-          </>
-        );
-        return (
-          <li
-            key={`${item.date}-${item.title}`}
-            className="w-[70%] shrink-0 snap-start sm:w-auto"
-          >
-            {item.href ? (
-              <Link href={item.href} className={CARD}>
-                {body}
-              </Link>
-            ) : (
-              <div className={CARD}>{body}</div>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+              {item.kind === 'result' ? (
+                <span className="mt-1 font-display text-ink/70 tabular-nums">
+                  {item.opponent}전 · 인헌 {item.us} : {item.them}
+                </span>
+              ) : null}
+            </>
+          );
+          return (
+            <li
+              key={`${item.date}-${item.title}`}
+              className="w-[70%] shrink-0 snap-start sm:w-auto"
+            >
+              {item.href ? (
+                <Link href={item.href} className={CARD}>
+                  {body}
+                </Link>
+              ) : (
+                <div className={CARD}>{body}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

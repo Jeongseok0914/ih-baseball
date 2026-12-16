@@ -41,6 +41,15 @@ export const isUpcoming = (news: News, today: string) =>
     ? news.date.slice(0, 7) >= today.slice(0, 7)
     : (news.end ?? news.date) >= today);
 
+// 끝난 지 14일이 안 된 소식인가. 그보다 오래된 지난 대회·결과는 홈에 띄우지 않는다.
+export const isRecent = (news: News, today: string) => {
+  const ago = daysBetween(
+    news.kind === 'event' ? (news.end ?? news.date) : news.date,
+    today
+  );
+  return ago >= 0 && ago <= RESULT_KEEP_DAYS;
+};
+
 // 최근 소식: 날짜 최신순. 앞으로 열릴 대회가 있으면 맨 앞에 온다.
 export const latestNews = (news: News[], count = 3) =>
   [...news].sort((a, b) => b.date.localeCompare(a.date)).slice(0, count);
